@@ -1,6 +1,6 @@
-The [`utm-qemu/`](https://github.com/tgs-jbraun/JumpCloud-Seeding/tree/main/utm-qemu) folder deploys a macOS VM in UTM on a Mac with Apple silicon. [`deploy-macos-vm.zsh`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/utm-qemu/deploy-macos-vm.zsh) duplicates a golden macOS VM as `<name>_JCLab_macOS`, with 4 CPU cores and 4 GiB of RAM, and starts it.
+The [`utm-qemu/`](https://github.com/tgs-jbraun/JumpCloud-Seeding/tree/main/utm-qemu) folder deploys a macOS VM in UTM on a Mac with Apple silicon. [`deploy-macos-vm.zsh`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/utm-qemu/deploy-macos-vm.zsh) duplicates a golden macOS VM as `<name>_JCLab_macOS` and starts it. The copy gets 4 CPU cores and 4 GiB of RAM.
 
-It was tested on a Mac mini with an M2 chip, 8 GiB of RAM and a 250 GB disk, running UTM 4.7.5. One VM at 4 GiB leaves the other half of the Mac's RAM for macOS itself.
+The test machine is a Mac mini with an M2 chip, 8 GiB of RAM and a 250 GB disk, running UTM 4.7.5. One VM at 4 GiB leaves the other half of the Mac's RAM for macOS itself.
 
 ## Why a golden VM
 
@@ -26,7 +26,10 @@ UTM 5.0.6, a prerelease, adds scripted macOS installs from an IPSW. The script d
 
 ## Run it on the Mac
 
-Put your site's values in `utm-qemu/settings.json`. Copy [`settings.example.json`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/utm-qemu/settings.example.json) and fill it in. Git ignores `settings.json`, and it never holds a password. `GoldenVM` is the golden VM's name in UTM. `ComputerName` and `User` are the Mac and its account, for the Windows launcher and jclab.py.
+Put your site's values in `utm-qemu/settings.json`. Copy [`settings.example.json`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/utm-qemu/settings.example.json) and fill it in. Git ignores `settings.json`, and it never holds a password.
+
+- `GoldenVM` is the golden VM's name in UTM.
+- `ComputerName` and `User` are the Mac and its account. The Windows launcher and jclab.py use them.
 
 ```bash
 ./utm-qemu/deploy-macos-vm.zsh

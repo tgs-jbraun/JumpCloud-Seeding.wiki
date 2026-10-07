@@ -40,9 +40,9 @@ Fill in `terraform.tfvars` before `plan`. Git ignores it, because it holds the X
 
 `terraform plan` should show `vm_count` + 1 + `windows_vm_count` VMs to add.
 
-## How the VMs are set up
+## How Terraform sets up the VMs
 
-- **Ubuntu:** cloud-init sets the host name and adds the SSH key. Each VM's lab NIC gets a fixed, locally administered MAC address (`02:63:00:00:00:0b`, `:0c`, ...). Netplan matches the NIC by that MAC, whatever name the guest kernel gives it, and pfSense can use it for DHCP reservations. `terraform apply` waits until each VM reports an address in `lab_net_cidr`, so it waits for pfSense.
+- **Ubuntu:** cloud-init sets the host name and adds the SSH key. Each VM's lab NIC gets a fixed, locally administered MAC address (`02:63:00:00:00:0b`, `:0c`, ...). Netplan finds the NIC by that MAC, whatever name the guest kernel gives it. pfSense can use the same MAC for DHCP reservations. Then `terraform apply` waits until each VM reports an address in `lab_net_cidr`, so it waits for pfSense.
 - **Windows:** keeps the template's UEFI firmware, which Windows 11 requires. The names are XO labels only, because Windows computer names are limited to 15 characters.
 - **pfSense:** its disk matches the template's 21474836480 bytes. The provider can't read a template's disk size, and disks can't shrink, so update the size if the template changes.
 
@@ -53,7 +53,7 @@ Fill in `terraform.tfvars` before `plan`. Git ignores it, because it holds the X
 - `xn0`: `wan_network_name`, the pfSense WAN
 - `xn1`: `lab_network_name`, the pfSense LAN
 
-**pfSense TX checksum offload.** The provider has no setting for it. After the first apply, and again whenever the VM is recreated:
+**pfSense TX checksum offload.** The provider has no setting for it. After the first apply, and again whenever Terraform recreates the VM:
 
 1. In XO, open the pfSense VM's Network tab.
 2. Turn off "TX checksumming" on both interfaces.

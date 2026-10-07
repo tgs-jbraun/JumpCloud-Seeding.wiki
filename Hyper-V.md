@@ -10,10 +10,10 @@ The tools skip any golden folder that a VM registered on the host runs from. Tha
 
 | Runs from | Tool | Needs | Interface |
 |---|---|---|---|
-| The Hyper-V host | [`import-golden-vms.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/import-golden-vms.ps1) | Windows PowerShell 5.1 and the Hyper-V module, both on the host. Run it elevated. | Plain prompts and a progress bar |
+| The Hyper-V host | [`import-golden-vms.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/import-golden-vms.ps1) | Windows PowerShell 5.1 and the Hyper-V module, both on the host. Run it as administrator. | Plain prompts and a progress bar |
 | Your workstation, over WinRM HTTPS | [jclab.py](jclab-launcher) | Python 3.9+, `pip install -r requirements.txt`, and PowerShell 7.4. No Hyper-V module. | Tables, arrow-key menus and a live progress view |
 
-Both tools run their host-side steps from [`JCLab.Host.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/JCLab.Host.ps1), so keep it next to the scripts. Both need an administrator account on the host. The host script stops on a machine without the Hyper-V module, and jclab.py offers the on-host mode only where the module is installed.
+Both tools run their host-side steps from [`JCLab.Host.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/JCLab.Host.ps1), so keep it next to the scripts. Both need an administrator account on the host. The host script stops on a machine without the Hyper-V module, and jclab.py offers the on-host mode only on a machine with the module.
 
 ## Settings
 
@@ -47,13 +47,21 @@ Both tools check the file before they use it. They stop at the first bad line, s
 
 **Each lab gets its own network.** Before the first import, the tools create a Private vSwitch for the technician, `<name>_JCLab_vSwitch`. A Private switch connects only the VMs on it, not the host and not other technicians' labs, so VMs of different technicians never share L2. Before each VM's first boot, its adapters on the lab switch move to that Private switch. Adapters on other switches stay as they are, such as a router's WAN on an external switch. If the lab switch name is wrong, the tools stop before they change anything, because no adapters would move. Delete also removes the Private switch.
 
-**Deleting uses Hyper-V's own order.** For each VM, the tool discards a saved state, turns the VM off, deletes its checkpoints and waits for the disk merge, removes the VM, then deletes its disks. It waits up to 5 minutes for each step. VMs with checkpoints go last, because their merges take longest. Folders go after all the VMs, once nothing holds their files.
+**Deleting uses Hyper-V's own order.** For each VM, the tool:
+
+1. Discards a saved state.
+2. Turns the VM off.
+3. Deletes its checkpoints and waits for the disk merge.
+4. Removes the VM.
+5. Deletes its disks.
+
+It waits up to 5 minutes for each step. VMs with checkpoints go last, because their merges take longest. Folders go after all the VMs, once nothing holds their files.
 
 **Imports run in parallel.** Each import is a Hyper-V background job, 3 at a time by default. That is faster on SSD or NVMe drives. On spinning disks, parallel copies compete for the same disks, so import 1 or 2 at once.
 
 ## Remote import from your workstation
 
-The remote import connects only over WinRM HTTPS. Set it up once on the Hyper-V host, in an elevated PowerShell:
+The remote import connects only over WinRM HTTPS. Set it up once on the Hyper-V host, in a PowerShell window run as administrator:
 
 ```powershell
 Enable-PSRemoting -Force
@@ -80,6 +88,6 @@ Pick Hyper-V, then "From this workstation".
 
 jclab.py draws the whole UI. A PowerShell 7 helper, [`JCLab.Bridge.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/JCLab.Bridge.ps1), runs only the PowerShell calls: the certificate check, `Get-Credential`, the HTTPS session and the `JCLab.Host.ps1` functions. Every Hyper-V command runs on the host, inside that session. The helper connects back to jclab.py over loopback with a one-time token, and it refuses any function outside the few that jclab.py needs.
 
-The password stays in a `SecureString` inside the helper. It is never converted to plain text and never reaches jclab.py. The helper drops the credential once connected.
+The password stays in a `SecureString` inside the helper. The helper never converts it to plain text, and it never reaches jclab.py. The helper drops the credential once connected.
 
-While the disks copy, a "While you wait" box below the table shows a random two-sentence pop-culture fact, with a bar that fills up until the next fact. The facts come from [`pop-culture-facts.txt`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/pop-culture-facts.txt), one per line as `sentence | sentence | source`. Each names its Wikipedia source. To add a fact, add a line.
+While the disks copy, a "While you wait" box below the table shows a random two-sentence pop-culture fact. A bar fills up until the next fact. The facts come from [`pop-culture-facts.txt`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/hyper-v/pop-culture-facts.txt), one per line as `sentence | sentence | source`. Each names its Wikipedia source. To add a fact, add a line.

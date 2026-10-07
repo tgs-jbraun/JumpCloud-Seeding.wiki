@@ -31,13 +31,13 @@ jclab.py never writes a password you enter to disk. Terraform gets it through th
 
 ## Hyper-V
 
-1. Pick where the import runs: from this workstation over WinRM HTTPS, or on this Hyper-V host. jclab.py offers the second only where the Hyper-V module is installed.
+1. Pick where the import runs: from this workstation over WinRM HTTPS, or on this Hyper-V host. It offers the second only on a machine with the Hyper-V module.
 2. Enter your name, the host (remote only), the golden export and lab folders, how many VMs import at once, and the golden VMs' lab vSwitch. Your lab gets its own Private vSwitch.
 3. Review and confirm.
 
-The remote import runs every Hyper-V command on the host, so the workstation needs only PowerShell 7.4. jclab.py checks the certificate, asks for the account, and shows the plan, the pre-deployment check and a live import table. PowerShell asks for the password, and the password never reaches jclab.py. The [Hyper-V](Hyper-V) page has the details.
+The workstation needs only PowerShell 7.4, because the remote import runs every Hyper-V command on the host. On the workstation, jclab.py checks the certificate, asks for the account, and shows the plan, the pre-deployment check and a live import table. PowerShell asks for the password, and the password never reaches jclab.py. The [Hyper-V](Hyper-V) page has the details.
 
-On the host, jclab.py runs the host script, so start jclab.py in an elevated terminal.
+On the host, jclab.py runs the host script, so start jclab.py in a terminal run as administrator.
 
 ## UTM
 
@@ -45,8 +45,8 @@ On the host, jclab.py runs the host script, so start jclab.py in an elevated ter
 2. From Windows, also enter the Mac and the account on it. The SSH launcher then asks which key from `~/.ssh` to sign in with. The Mac needs no copy of this repo.
 3. Review and confirm.
 
-On a Mac, jclab.py runs the zsh script. From Windows it runs the SSH launcher, so the Mac setup on the [UTM on macOS](UTM-on-macOS) page applies, including the one-time Allow click on the Mac.
+On a Mac, jclab.py runs the zsh script. From Windows it runs the SSH launcher. The Mac setup on the [UTM on macOS](UTM-on-macOS) page then applies, including the one-time Allow click on the Mac.
 
 ## What it remembers
 
-Your answers go in `jclab.json`: under `%APPDATA%\JumpCloud-Seeding` on Windows, `~/Library/Application Support/JumpCloud-Seeding` on a Mac, and `~/.config/jumpcloud-seeding` elsewhere. No passwords are saved.
+Your answers go in `jclab.json`: under `%APPDATA%\JumpCloud-Seeding` on Windows, `~/Library/Application Support/JumpCloud-Seeding` on a Mac, and `~/.config/jumpcloud-seeding` elsewhere. jclab.py saves no passwords.

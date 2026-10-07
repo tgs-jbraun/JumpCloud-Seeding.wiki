@@ -1,4 +1,4 @@
-[`convert-vhdx-to-vhd.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/Tools/convert-vhdx-to-vhd.ps1) batch converts Hyper-V VHDX disks to the dynamic VHDs that XCP-ng imports. It follows the [XCP-ng migration guide](https://docs.xcp-ng.org/installation/migrate-to-xcp-ng/#from-hyper-v), runs on the Hyper-V host in an elevated Windows PowerShell 5.1, and leaves the VHDX files unchanged.
+[`convert-vhdx-to-vhd.ps1`](https://github.com/tgs-jbraun/JumpCloud-Seeding/blob/main/Tools/convert-vhdx-to-vhd.ps1) batch converts Hyper-V VHDX disks to the dynamic VHDs that XCP-ng imports. It follows the [XCP-ng migration guide](https://docs.xcp-ng.org/installation/migrate-to-xcp-ng/#from-hyper-v) and leaves the VHDX files unchanged. Run it on the Hyper-V host in Windows PowerShell 5.1, as administrator.
 
 ## Convert and import
 
@@ -28,4 +28,4 @@ It doesn't replace an existing VHD unless you add `-Force`.
 
 ## Copy straight into a storage repository
 
-To copy the VHDs into a file-based storage repository instead of uploading them, add `-XcpNaming`. Each VHD is then named `<UUID>.vhd`, the only name XCP-ng accepts there, and `mapping.csv` records which VHDX each UUID came from. Rescan the storage repository after copying.
+To copy the VHDs into a file-based storage repository instead of uploading them, add `-XcpNaming`. The script then names each VHD `<UUID>.vhd`, the only name XCP-ng accepts there. `mapping.csv` records which VHDX each UUID came from. Rescan the storage repository after copying.
